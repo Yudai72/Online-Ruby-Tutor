@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <title>Online Python Tutor (改)</title>
+
+  <!--差分表示-->
+  <script src="https://cdn.jsdelivr.net/npm/diff@5.2.0/dist/diff.min.js"></script>
+
+  <!-- 既存ライブラリ（必要に応じて調整） -->
+  <script type="text/javascript" src="jquery.min.js"></script>
+  <script type="text/javascript" src="jquery.ba-bbq.min.js"></script>
+  <script type="text/javascript" src="jquery.textarea.js"></script>
+  <script type="text/javascript" src="jquery.jsPlumb-1.3.3-all-min.js"></script>
+
+  <!-- 既存のOPTコード -->
+  <script type="text/javascript" src="edu-python.js"></script>
+  <script type="text/javascript" src="edu-python-tutor.js"></script>
+
+  <link rel="stylesheet" href="edu-python.css"/>
+
+  <!-- モーダルのhidden挙動を安全にする（必要ならCSS側へ移動OK） -->
+  <style>
+    .hist-modal[hidden]{ display: none !important; }
+    .hist-modal{ position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 9999; }
+    .hist-dialog{
+      max-width: 800px; margin: 6vh auto; background: var(--bg, #fff);
+      color: var(--fg, #222); border: 1px solid var(--border,#ddd);
+      border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.2);
+    }
+    .hist-header{ display: flex; gap: 8px; align-items: center; padding: 10px; border-bottom: 1px solid var(--border,#ddd); }
+    .hist-list{ list-style: none; padding: 8px 10px 18px; margin: 0; }
+    .hist-item{ display:flex; gap:10px; align-items:center; justify-content:space-between; padding:8px 6px; border-bottom:1px solid #eee; cursor:pointer; }
+    .hist-title{ font-weight: 600; }
+    .hist-meta{ font-size: 12px; color: #666; }
+    .hist-actions{ display: inline-flex; gap: 6px; }
+    .hist-btn{ padding: 4px 8px; border: 1px solid #ddd; border-radius: 6px; background: #f7f7f7; cursor: pointer; }
+    .hist-ghost{ background: transparent; border: 1px dashed #bbb; }
+  </style>
+
+  <!-- 履歴・メモ・手書き：ESMで読み込み -->
+  <script type="module">
+    import { wireHistoryUI, addHistoryEntry, refreshHistoryUI } from "./history.js";
+
+    window.addEventListener("DOMContentLoaded", () => {
+      wireHistoryUI();
+      console.log("history.js 初期化完了");
+
+      // 実行 → 履歴へ追加
+      const runBtn = document.getElementById("executeBtn");
+      if (runBtn) {
+        runBtn.addEventListener("click", () => {
+          const code = document.getElementById("pyInput")?.value || "";
+          if (code.trim()) { addHistoryEntry(code, "python2"); refreshHistoryUI(); }
+        }, false);
+      }
+    });
+  </script>
+</head>
+
+<body>
+
+<!-- テーマ切替（既存） -->
+<button id="themeToggle" type="button" aria-pressed="false" style="margin:6px 8px 10px 0;">🌙 ダーク</button>
+
+<div id="pyInputPane">
+  Write your Python code here:
+  <br/>
+
+
+
+  <!-- 履歴を開く -->
+  <button id="historyOpenBtn" type="button" title="履歴を開く">📜 履歴</button>
+
+  <!-- 履歴モーダル -->
+  <div id="historyModal" class="hist-modal" hidden aria-hidden="true">
+    <div class="hist-dialog" role="dialog" aria-modal="true" aria-labelledby="histTitle">
+      <div class="hist-header">
+        <h3 id="histTitle">履歴</h3>
+        <input id="historySearch" type="search" placeholder="検索…" aria-label="履歴検索" />
+        <button id="historyClearBtn" type="button" class="hist-ghost hist-btn">全消去</button>
+        <button id="historyCloseBtn" type="button" class="hist-ghost" aria-label="閉じる">✕</button>
+      </div>
+      <ul id="historyList" class="hist-list" aria-live="polite"></ul>
+    </div>
+  </div>
+
+  <!-- 言語選択（既定: Python） -->
+  <label style="display:inline-block; margin:6px 0;">
+    Language:
+    <select id="lang" style="margin-left:6px;">
+      <option value="python" selected>Python</option>
+      <option value="ruby">Ruby</option>
+    </select>
+  </label>
+
+
+  <!-- コード入力 -->
+  <textarea class="codeInputPane" id="pyInput" cols="55" rows="20" wrap="off"></textarea>
+
+  <p>
+    <button id="executeBtn" class="bigBtn" type="button">Visualize execution</button>
+  </p>
+
+  <!-- 既存のデモリンク等（省略せず維持） -->
+  <p style="margin-top:25px;">Try these small examples:<br/>
+    <a id="aliasExampleLink" href="#">aliasing</a> |
+    <a id="tutorialExampleLink" href="#">intro</a> |
+    <a id="factExampleLink" href="#">factorial</a> |
+    <a id="fibonacciExampleLink" href="#">fibonacci</a> |
+    <a id="memoFibExampleLink" href="#">memoized fib</a> |
+    <a id="newtonExampleLink" href="#">square root</a> |
+    <a id="insSortExampleLink" href="#">insertion sort</a>
+    <br/>
+    <a id="filterExampleLink" href="#">filter</a> |
+    <a id="strtokExampleLink" href="#">tokenize</a> |
+    <a id="oopSmallExampleLink" href="#">OOP</a> |
+    <a id="pwGcdLink" href="#">gcd</a> |
+    <a id="pwSumListLink" href="#">sumList</a> |
+    <a id="towersOfHanoiLink" href="#">towers of hanoi</a> |
+    <a id="pwTryFinallyLink" href="#">exceptions</a>
+  </p>
+
+  <p style="margin-top:25px;">Examples from the MIT
+    <a href="http://mit.edu/6.01/">6.01</a> course:<br/>
+    <a id="mapExampleLink" href="#">list map</a> |
+    <a id="sumExampleLink" href="#">summation</a> |
+    <a id="oop1ExampleLink" href="#">OOP 1</a> |
+    <a id="oop2ExampleLink" href="#">OOP 2</a> |
+    <a id="inheritanceExampleLink" href="#">inheritance</a>
+  </p>
+
+  <p style="margin-top:25px;">
+    Then try some programming questions:<br/>
+    Solve:
+    <a href="question.html?two-sum">Two-sum</a> |
+    <a href="question.html?reverse">Reverse list</a> |
+    <a href="question.html?remove-dups">Remove duplicate chars</a>
+    <br/>Debug:
+    <a href="question.html?debug-ireverse">In-place reverse</a> |
+    <a href="question.html?debug-bsearch">Binary search</a> |
+    <a href="question.html?debug-mergesort">Mergesort</a>
+    <br/>Optimize:
+    <a href="question.html?optimize-sum">Greatest sum</a> |
+    <a href="question.html?optimize-find-dups">Find duplicates</a> |
+    <a href="question.html?optimize-search">List search</a>
+  </p>
+</div>
+
+<table border="0" id="pyOutputPane">
+  <tr>
+    <td valign="top">
+      <center>
+        <div id="pyCodeOutputDiv">
+          Use <b>left</b> and <b>right</b> arrow keys to step through this code:
+          <table id="pyCodeOutput"></table>
+        </div>
+
+        <div id="editCodeLinkDiv">
+          <button id="editBtn" class="medBtn" type="button">Edit code</button>
+        </div>
+
+        <div id="vcrControls">
+          <button id="jmpFirstInstr" type="button">&lt;&lt; First</button>
+          <button id="jmpStepBack"  type="button">&lt; Back</button>
+          <button id="jmpStepFwd"   type="button">Forward &gt;</button>
+          <button id="jmpLastInstr" type="button">Last &gt;&gt;</button>
+          <br/><span id="curInstr">Step ? of ?</span>
+        </div>
+
+        <!-- 実行中メモ／手書きボタン（固定設置。history.js 側で二重バインド防止） -->
+        <div id="runNotesControls" style="margin:8px 0; display:flex; gap:8px; justify-content:center;">
+          <button id="runMemoBtn" type="button" class="hist-btn" title="この実行にメモを付ける">📝 メモ</button>
+          <button id="runDrawBtn" type="button" class="hist-btn" title="この実行に手書きを付ける">✍ 手書き</button>
+        </div>
+
+        <div id="errorOutput"></div>
+        <p>（ edit ESC / ↑ first / ↓ last / ← back / → forward）</p>
+      </center>
+
+      Program output:
+      <br/>
+      <textarea id="pyStdout" cols="50" rows="13" wrap="off" readonly></textarea>
+    </td>
+    <td valign="top">
+      <div id="dataViz"></div>
+    </td>
+  </tr>
+</table>
+
+<center>
+  <div id="footer">
+    <input type="checkbox" id="classicModeCheckbox"/> Use low-bandwidth mode (for older browsers)
+    <p/>
+    This application supports the core <a href="http://www.python.org/doc/2.5/">Python 2.5</a> language, with no module imports or file I/O. …
+    <p style="margin-top: 8px;"/>Official Python 3 support is coming soon; …
+    <p style="margin-top: 8px;"/>
+    Check out the <a href="https://github.com/pgbovine/OnlinePythonTutor/">GitHub</a> repository …
+    <p style="margin-top: 8px;"/>
+    Copyright &copy; 2010-2011 Philip Guo …
+  </div>
+</center>
+
+<!-- テーマ切替 -->
+<script>
+  (function(){
+    var btn = document.getElementById('themeToggle');
+    if(!btn) return;
+    var saved = localStorage.getItem('opt_theme'); // 'dark'|'light'
+    if(saved === 'dark'){ document.body.classList.add('dark'); }
+    updateButtonLabel();
+    btn.addEventListener('click', function(){
+      document.body.classList.toggle('dark');
+      var mode = document.body.classList.contains('dark') ? 'dark' : 'light';
+      localStorage.setItem('opt_theme', mode);
+      updateButtonLabel();
+    }, false);
+    function updateButtonLabel(){
+      var dark = document.body.classList.contains('dark');
+      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      btn.textContent = dark ? '☀ light' : '🌙 dark';
+    }
+  })();
+</script>
+
+<!-- メモ用モーダル（起動時から常設にしておく版。history.js でも動的生成可能だが重複しない） -->
+<div id="memoModal" class="hist-modal" hidden aria-hidden="true">
+  <div class="hist-dialog" role="dialog" aria-modal="true" aria-labelledby="memoTitle">
+    <div class="hist-header">
+      <h3 id="memoTitle">メモ</h3>
+      <button id="memoCloseBtn" type="button" class="hist-ghost" aria-label="閉じる">✕</button>
+    </div>
+    <div style="padding:10px; display:flex; flex-direction:column; gap:8px;">
+      <textarea id="memoTextarea" rows="8" style="width:100%; resize:vertical;"></textarea>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button id="memoSaveBtn" type="button" class="hist-btn">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 手書き用モーダル -->
+<div id="drawModal" class="hist-modal" hidden aria-hidden="true">
+  <div class="hist-dialog" role="dialog" aria-modal="true" aria-labelledby="drawTitle">
+    <div class="hist-header">
+      <h3 id="drawTitle">手書き</h3>
+      <button id="drawClearBtn" type="button" class="hist-ghost">全消去</button>
+      <button id="drawCloseBtn" type="button" class="hist-ghost" aria-label="閉じる">✕</button>
+    </div>
+    <div style="padding:10px; display:flex; flex-direction:column; gap:8px;">
+      <canvas id="drawCanvas" width="640" height="400" style="width:100%; max-height:60vh; border:1px solid var(--border); background:#fff;"></canvas>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button id="drawSaveBtn" type="button" class="hist-btn">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,14 @@
+/* === 差分ハイライト用 === */
+.added {
+  background: #e6ffed;   /* 新規変数 → 薄い緑 */
+
+.changed {
+  background: #fffbea;   /* 値更新 → 薄い黄 */
+}
+.removed {
+  background: #ffeef0;   /* 削除 → 薄い赤 */
+  text-decoration: line-through;
+}
+.same {
+  opacity: 0.6;          /* 変化なし → 薄く表示 */
+}

@@ -1,0 +1,681 @@
+/*
+Online Python Tutor
+Copyright (C) 2010-2011 Philip J. Guo
+https://github.com/pgbovine/OnlinePythonTutor/
+GPLv3
+*/
+
+/* =========================================================
+   ================  Legacy base styles  ===================
+   ========================================================= */
+
+body {
+  background-color: white;
+  font-family: verdana, arial, helvetica, sans-serif;
+  font-size: 10pt;
+}
+
+a { color: #3D58A2; }
+a:visited { color: #3D58A2; }
+a:hover { color: #3D58A2; }
+
+span { padding: 0px; }
+
+.codeInputPane {
+  font-size: 12pt;
+  font-family: Andale mono, monospace;
+  /*font-weight: bold;*/
+  padding: 8px;
+  margin-top: 5px;
+}
+
+#pyInputPane {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+td#stack_td, td#heap_td { vertical-align: top; font-size: 12pt; }
+
+table#pyOutputPane { padding: 15px; }
+
+#dataViz { margin-left: 30px; }
+
+table.frameDataViz {
+  border-spacing: 0px;
+  font-size: 12pt;
+  margin-top: 5px;
+  margin-left: 15px;
+  background-color: #dddddd;
+  padding: 5px;
+}
+table.frameDataViz td.varname {
+  text-align: right;
+  padding: 5px;
+  padding-right: 8px;
+  border-right: 1px dashed #888888;
+}
+table.frameDataViz td.val {
+  padding-left: 8px;
+  padding-right: 5px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+div#pyCodeOutputDiv {
+  max-width: 550px;
+  max-height: 620px;
+  overflow: auto;
+  /*margin-bottom: 4px;*/
+}
+
+table#pyCodeOutput {
+  font-family: Andale mono, monospace;
+  font-size: 12pt;
+  line-height: 1.1em;
+  border-spacing: 0px;
+  border-top: 1px solid #999999;
+  padding-top: 3px;
+  border-bottom: 1px solid #999999;
+  margin-top: 6px;
+}
+table#pyCodeOutput td { white-space: nowrap; } /* force scrollbars */
+table#pyCodeOutput .lineNo {
+  background-color: #FFFFFF;
+  color: #AAAAAA;
+  margin: 0;
+  padding: 0.2em;
+  padding-right: 0.5em;
+  text-align: right;
+  width: 2.1em;
+}
+
+body.dark table#pyCodeOutput .lineNo {
+  background-color: #181b22 !important; /* コード背景に合わせて暗く */
+  color: #9aa4b2 !important;            /* 少し明るめの灰色文字 */
+  border-right: 1px solid #2a2f3a !important; /* 区切り線 */
+}
+
+body.dark table#pyCodeOutput .lineNo {
+  padding-right: 0.8em;
+}
+
+table#pyCodeOutput .cod {
+  /*font-weight: bold;*/
+  margin-left: 3px;
+  padding-left: 7px;
+  text-align: left; /* for IE */
+}
+
+div#editCodeLinkDiv { text-align: center; margin-top: 12px; margin-bottom: 4px; }
+#editCodeLinkOnError { color: #142B69; }
+
+#errorOutput {
+  background-color: #F87D76;
+  font-size: 12pt;
+  padding: 2px;
+  line-height: 1.5em;
+  margin-bottom: 4px;
+}
+
+button.bigBtn { font-size: 14pt; padding: 3px; }
+button.medBtn { font-size: 12pt; padding: 3px; }
+
+/* VCR control */
+#vcrControls { margin-top: 10px; margin-bottom: 15px; }
+#vcrControls button { margin-left: 5px; margin-right: 5px; }
+
+#pyStdout {
+  border: 1px solid #999999;
+  font-size: 12pt;
+  padding: 4px;
+  font-family: Andale mono, monospace;
+}
+
+.vizFrame {
+  margin-bottom: 20px;
+  padding-left: 8px;
+  border-left: 2px solid #cccccc;
+}
+
+/* Python data value rendering */
+.nullObj { color: #555555; }
+.stringObj { font-family: Andale mono, monospace; }
+.customObj { font-family: Andale mono, monospace; font-size: 10pt; }
+/* .numberObj, .boolObj, .keyObj left as defaults */
+
+.retval, .returnWarning { font-size: 9pt; }
+.returnWarning { padding-top: 10px; color: #9d1e18; }
+
+table.listTbl {
+  border: 0px solid black;
+  background-color: #F5F798;
+  border-spacing: 0px;
+}
+table.tupleTbl {
+  background-color: #dddddd; /* match .frameDataViz */
+  border-spacing: 0px;
+  color: black;
+  border-bottom: 1px solid #555555;
+  border-top: 1px solid #555555;
+  border-right: 1px solid #555555;
+}
+table.listTbl td.listHeader,
+table.tupleTbl td.tupleHeader {
+  padding-left: 5px;
+  padding-top: 3px;
+  font-size: 8pt;
+  color: #666666;
+  text-align: left;
+  border-left: 1px solid #555555;
+}
+table.listTbl td.listElt { border-bottom: 1px solid #555555; border-left: 1px solid #555555; }
+table.tupleTbl td.tupleElt { border-left: 1px solid #555555; }
+
+table.listTbl td.listElt,
+table.tupleTbl td.tupleElt {
+  padding-top: 0px;
+  padding-bottom: 8px;
+  padding-left: 10px;
+  padding-right: 10px;
+  vertical-align: bottom;
+}
+
+table.setTbl {
+  border: 1px solid black;
+  background-color: #F5F798;
+  border-spacing: 0px;
+  text-align: center;
+}
+table.setTbl td.setElt { padding: 8px; }
+
+table.dictTbl { border-collapse: collapse; border-spacing: 2px; }
+table.dictTbl tr.dictEntry { border: 1px #111111 solid; }
+table.dictTbl td.dictKey { background-color: #41507A; }
+table.dictTbl, table.dictTbl td.dictVal { background-color: #899CD1; }
+
+table.classTbl { background-color: #dddddd; border-collapse: collapse; border-spacing: 2px; }
+table.classTbl tr.classEntry { border: 1px #777777 solid; }
+table.classTbl td.classKey { background-color: #222222; }
+table.classTbl td.classVal { background-color: #ffffff; }
+
+table.instTbl { border-collapse: collapse; border-spacing: 2px; }
+table.instTbl tr.instEntry { border: 1px #111111 solid; }
+table.instTbl td.instKey { background-color: #41507A; color: #ffffff; }
+table.instTbl, table.instTbl td.instVal { background-color: #FFFFDD; }
+
+table.dictTbl td.dictKey,
+table.classTbl td.classKey,
+table.instTbl td.instKey {
+  color: #dddddd;
+  padding: 10px 8px 10px 10px;
+  text-align: right;
+  vertical-align: center;
+}
+table.dictTbl td.dictVal,
+table.classTbl td.classVal,
+table.instTbl td.instVal {
+  padding: 10px 10px 10px 8px;
+  vertical-align: center;
+}
+
+.typeLabel { font-size: 8pt; color: #222222; margin-bottom: 1px; }
+td.dictKey .typeLabel { color: #eeeeee; }
+.circRefLabel { font-size: 10pt; color: #222222; }
+
+#footer {
+  text-align: center;
+  color: #666666;
+  font-size: 9pt;
+  max-width: 700px;
+  border-top: 1px solid #bbbbbb;
+  padding-top: 5px;
+  margin-top: 5px;
+}
+
+/* 2.0 additions */
+div#stack { float: left; padding-left: 10px; padding-right: 30px; border-right: 1px dashed #bbbbbb; }
+div.stackFrame {
+  background-color: #ffffff;
+  margin-bottom: 15px;
+  padding: 2px 6px 4px 6px;
+  font-size: 11pt;
+  border-left: 1px solid #999999;
+}
+div.selectedStackFrame { background-color: #dddddd; }
+div.topStackFrame { border-left: 1px solid #F15149; }
+div.stackFrameHeader { font-family: Andale mono, monospace; font-size: 10pt; margin: 4px 0 3px; }
+div.inactiveStackFrameHeader { text-decoration: underline; color: #3D58A2; cursor: pointer; }
+td.stackFrameVar { text-align: right; padding-right: 8px; padding-top: 3px; padding-bottom: 3px; }
+td.stackFrameValue {
+  text-align: left;
+  border-bottom: 1px solid #aaaaaa;
+  border-left: 1px solid #aaaaaa;
+  padding: 3px 0 3px 3px;
+}
+.stackFrameVarTable { text-align: right; padding-top: 3px; margin-left: auto; margin-right: 0px; }
+
+div#heap { float: left; padding-left: 30px; }
+div.heapObject { margin-bottom: 15px; padding-left: 7px; }
+
+div#stackHeader { margin-bottom: 15px; text-align: right; }
+div#heapHeader { margin-top: 2px; margin-bottom: 13px; }
+div#stackHeader, div#heapHeader { color: #333333; font-size: 10pt; }
+
+/* Questions site */
+#questionsHeaderPane { text-align: left; margin-bottom: 15px; width: 650px; border-bottom: 1px solid #bbbbbb; }
+.questionsHeaderStmt { margin-bottom: 5px; }
+.questionsHeaderTitle { margin-bottom: 5px; font-weight: bold; font-size: 12pt; }
+#submittedCodeRO { font-size: 10pt; font-family: Andale mono, monospace; padding: 4px; margin-top: 5px; }
+table#gradeMatrix { margin-top: 12px; }
+table#gradeMatrix thead { font-weight: bold; border: solid; }
+table#gradeMatrix thead td.statusCell { padding-left: 18px; }
+table#gradeMatrix td.testInputCell, table#gradeMatrix td.testOutputCell { padding-right: 25px; padding-bottom: 10px; vertical-align: middle; }
+table#gradeMatrix tbody td.statusCell, table#gradeMatrix tbody td.expectedCell { padding-left: 12px; padding-bottom: 10px; vertical-align: middle; }
+td.testInputVarnameCell, td.testOutputVarnameCell { padding-right: 2px; text-align: right; }
+td.testInputValCell, td.testOutputValCell { padding-right: 5px; }
+pre#submittedCodePRE { font-size: 10pt; font-family: Andale mono, monospace; background-color: #dddddd; padding: 5px; }
+div#submittedSolutionDisplay { width: 650px; text-align: left; font-size: 12pt; margin-bottom: 20px; }
+#gradeSummary { margin-top: 12px; }
+#pyGradingPane { margin-bottom: 20px; }
+
+.curInstr { color: blue !important; font-weight: bold; }
+/* optional step highlight */
+.step-highlight {
+  color: red !important;
+  font-weight: bold;
+  background-color: #ffe6e6;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+/* ==== Dark mode: 実行中の行を白で表示 ==== */
+body.dark .curInstr {
+  color: #ffffff !important;       /* 白文字に */
+  background-color: #3a4b66 !important; /* 行全体をやや青灰でハイライト */
+  font-weight: bold;
+  border-radius: 3px;              /* 角を少し丸く（任意） */
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* コード全体が暗色のとき、青のままでも良いなら */
+body.dark .curInstr.alt {
+  color: #eaf2ff !important;       /* 淡い青白 */
+  background-color: #2a3143 !important;
+}
+
+/* =========================================================
+   ==============  Theme variables / Dark mode  ============
+   ========================================================= */
+
+:root{
+  --bg: #ffffff;
+  --text: #111111;
+  --panel: #f7f7f7;
+  --border: #dddddd;
+  --muted: #6c757d;
+
+  /* diff highlight (light) */
+  --added:  #e6ffed;
+  --changed:#fffbea;
+  --removed:#ffeef0;
+}
+
+body.dark{
+  --heap-bg:     #eaf2ff;
+  --heap-border: #b7c9ff;
+}
+
+/* apply variables */
+body, #pyInputPane, #pyOutputPane{
+  background: var(--bg);
+  color: var(--text);
+}
+#pyOutputPane .frame, #pyOutputPane .stackFrame, #diffPanel{
+  background: var(--panel);
+  border-color: var(--border);
+}
+#diffPanel{ border:1px solid var(--border); }
+
+.added   { background: var(--added); }
+.changed { background: var(--changed); }
+.removed { background: var(--removed); text-decoration: line-through; }
+
+/* Dark mode palette */
+body.dark{
+  --bg: #0f1116;
+  --text: #e6e6e6;
+  --panel: #181b22;
+  --border: #2a2f3a;
+  --muted: #9aa4b2;
+  --added:  #13391f;
+  --changed:#3a3212;
+  --removed:#3d1e22;
+}
+
+body.dark #pyOutputPane textarea,
+body.dark #pyOutputPane pre.output,
+body.dark #pyOutputPane .stdout,
+body.dark #pyOutputPane .outputText,
+body.dark #pyOutputPane .consoleOutput,
+body.dark #pyOutputPane #pyStdout,
+body.dark #pyOutputPane #outputTA,
+body.dark #pyOutputPane #stdoutTA {
+  background-color: #222b3d !important;
+  border-color:     var(--out-border) !important;
+  color:            var(--text) !important;
+  caret-color:      var(--text) !important;
+}
+
+body.dark #pyInput {
+  background-color: #222b3d !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #2a2f3a !important;
+  caret-color: #e6e6e6 !important;
+}
+
+body.dark #executeBtn:not([disabled]),
+body.dark #editBtn:not([disabled]),
+body.dark #jmpFirstInstr:not([disabled]),
+body.dark #jmpStepBack:not([disabled]),
+body.dark #jmpStepFwd:not([disabled]),
+body.dark #jmpLastInstr:not([disabled]) ,
+body.dark #runMemoBtn:not([disabled]),
+body.dark #runDrawBtn:not([disabled]){
+  background: #34425c !important;
+  color: #eaf2ff !important;
+  border-color: #3a4b66 !important;
+}
+
+/* keep text color inheritance */
+body.dark #pyOutputPane *, body.dark #pyInputPane *{ color: inherit; }
+.typeLabel{ color: var(--muted); }
+
+/* Heap blue-ish in dark */
+body.dark #heap .heapObject,
+body.dark #heap .objectBox,
+body.dark #heap .classObject,
+body.dark #heap .protoObject,
+body.dark #heap .instanceObject,
+body.dark #heap .listObj,
+body.dark #heap .tupleObj,
+body.dark #heap .dictObj,
+body.dark #heap .setObj,
+body.dark #heap table,
+body.dark #heap td,
+body.dark #heap th {
+  background-color: #222b3d !important;
+  border-color:     #34425c !important;
+}
+body.dark #heap, body.dark #heap *  { color: var(--text) !important; }
+body.dark #heap .typeLabel { color: var(--muted) !important; }
+
+/* =========================================================
+   ===================  History / Modals  ==================
+   ========================================================= */
+
+/* Overlay + hide behavior */
+.hist-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+.hist-modal[hidden]{ display: none; }
+
+/* Dialog */
+.hist-dialog{
+  background: var(--panel,#fff);
+  color: var(--fg,#111);
+  border: 1px solid var(--border,#d9dde6);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  width: min(880px, 92vw);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+body.dark .hist-dialog{
+  background: var(--panel,#121923);
+  color: var(--fg,#e6ebf2);
+  border-color: var(--border,#283243);
+}
+.hist-header{
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  border-bottom: 1px solid var(--border,#d9dde6);
+}
+.hist-header h3{ margin: 0; font-size: 16px; }
+
+/* List */
+.hist-list{
+  list-style: none;
+  margin: 0;
+  padding: 6px 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: 60vh;
+  padding-right: 12px;
+  scrollbar-gutter: stable both-edges;
+}
+
+/* Items */
+.hist-item{
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.hist-item:hover{ background: rgba(0,0,0,.06); }
+body.dark .hist-item:hover{ background: rgba(255,255,255,.06); }
+
+.hist-title{
+  font-weight: 600;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;        /* allow shrink */
+  flex: 1 1 auto;
+}
+.hist-meta{ font-size: 12px; opacity: .8; flex: 0 0 auto; white-space: nowrap; }
+.hist-actions{ display: flex; gap: 6px; flex: 0 0 auto; }
+
+/* Buttons */
+.hist-ghost{
+  background: transparent;
+  border: 1px solid var(--border,#d9dde6);
+  border-radius: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.hist-btn{
+  font-size: 12px;
+  padding: 4px 6px;
+  border: 1px solid var(--border,#d9dde6);
+  border-radius: 6px;
+  cursor: pointer;
+  background: transparent;
+  transition: background .15s ease, color .15s ease, border-color .15s ease, transform .05s ease;
+}
+.hist-btn:hover{ background: rgba(0,0,0,.06); }
+.hist-btn:active{ transform: translateY(1px); }
+.hist-btn:focus-visible{
+  outline: 2px solid #2b7cff; outline-offset: 2px; border-color: #2b7cff;
+}
+
+/* Action tints */
+.hist-btn[data-act="fill"]:hover {
+  color: #2e7d32; border-color: #2e7d32; background: rgba(46,125,50,.08);
+}
+body.dark .hist-btn[data-act="fill"]:hover { background: rgba(46,125,50,.18); }
+
+.hist-btn[data-act="rename"]:hover {
+  color: #5c6bc0; border-color: #5c6bc0; background: rgba(92,107,192,.08);
+}
+body.dark .hist-btn[data-act="rename"]:hover { background: rgba(92,107,192,.18); }
+
+.hist-btn[data-act="copy"]:hover {
+  color: #4caf50; border-color: #4caf50; background: rgba(76,175,80,.08);
+}
+body.dark .hist-btn[data-act="copy"]:hover { background: rgba(76,175,80,.18); }
+
+.hist-btn[data-act="del"]:hover {
+  color: #c62828; border-color: #c62828; background: rgba(198,40,40,.08);
+}
+body.dark .hist-btn[data-act="del"]:hover { background: rgba(198,40,40,.18); }
+
+/* Simple tooltip via data-tip */
+.hist-btn[data-tip]{ position: relative; }
+.hist-btn[data-tip]:hover::after,
+.hist-btn[data-tip]:focus-visible::after{
+  content: attr(data-tip);
+  position: absolute; left: 50%; top: -34px; transform: translateX(-50%);
+  white-space: nowrap; font-size: 12px; padding: 4px 8px; border-radius: 6px;
+  background: #111; color: #fff; z-index: 10; pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,.25);
+}
+.hist-btn[data-tip]:hover::before,
+.hist-btn[data-tip]:focus-visible::before{
+  content: ""; position: absolute; left: 50%; top: -10px; transform: translateX(-50%);
+  border: 6px solid transparent; border-top-color: #111;
+}
+
+/* History open/clear buttons */
+#historyOpenBtn {
+  background-color: var(--panel, #f7f7f7);
+  color: var(--text, #111);
+  border: 1px solid var(--border, #ddd);
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color .2s ease, color .2s ease, transform .1s ease;
+}
+#historyOpenBtn:hover { background-color: rgba(0,0,0,.06); transform: translateY(1px); }
+#historyOpenBtn:active { transform: translateY(2px); background-color: rgba(0,0,0,.1); }
+
+body.dark #historyOpenBtn {
+  background-color: #2a3143; color: #e6e6e6; border: 1px solid #3a4252;
+}
+body.dark #historyOpenBtn:hover { background-color: #34425c; color: #eaf2ff; }
+body.dark #historyOpenBtn:active { background-color: #3a4b66; }
+
+/* Clear-all emphasized */
+#historyClearBtn {
+  color: #fff !important;
+  background-color: #c62828 !important;
+  border: 1px solid #b71c1c !important;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-weight: 600;
+  transition: background .2s ease, transform .1s ease;
+}
+#historyClearBtn:hover { background-color: #e53935 !important; transform: translateY(1px); }
+#historyClearBtn:active { background-color: #b71c1c !important; }
+
+body.dark #historyClearBtn { background-color: #8b2c2c !important; border-color: #a33c3c !important; }
+body.dark #historyClearBtn:hover { background-color: #b33f3f !important; }
+
+/* =========================================================
+   ===================  Form controls  =====================
+   ========================================================= */
+
+body.dark select {
+  background-color: #222b3d !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #3a4b66 !important;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-family: inherit;
+  font-size: 10pt;
+}
+body select{
+  border: 1px solid #3a4b66 !important;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-family: inherit;
+  font-size: 10pt;
+}
+body.dark select:hover { background-color: #2a334a !important; border-color: #4a5a80 !important; }
+
+/* =========================================================
+   ===================  Responsive tweak  ==================
+   ========================================================= */
+
+@media (max-width: 640px){
+  .hist-item{ flex-wrap: wrap; gap: 6px 8px; }
+  .hist-title{ flex-basis: 100%; }
+  .hist-meta{ order: 2; }
+  .hist-actions{ order: 3; }
+}
+/* ==== Dark mode: 履歴ボタンのベース色＆ホバー色を強制適用 ==== */
+
+/* ベース（ダーク時のデフォルト見た目） */
+body.dark #historyModal .hist-actions .hist-btn {
+  background: #2a3143 !important;
+  border-color: #3a4252 !important;
+  color: #e6e6e6 !important;
+}
+
+/* 行ホバーも見やすく */
+body.dark #historyModal .hist-item:hover {
+  background: rgba(255,255,255,.06) !important;
+}
+
+/* アクション別ホバー色（濃いめ） */
+body.dark #historyModal .hist-actions .hist-btn[data-act="fill"]:hover {
+  color: #2e7d32 !important;
+  border-color: #2e7d32 !important;
+  background: rgba(46,125,50,.18) !important;
+}
+body.dark #historyModal .hist-actions .hist-btn[data-act="copy"]:hover {
+  color: #4caf50 !important;
+  border-color: #4caf50 !important;
+  background: rgba(76,175,80,.18) !important;
+}
+body.dark #historyModal .hist-actions .hist-btn[data-act="rename"]:hover {
+  color: #5c6bc0 !important;
+  border-color: #5c6bc0 !important;
+  background: rgba(92,107,192,.18) !important;
+}
+body.dark #historyModal .hist-actions .hist-btn[data-act="del"]:hover {
+  color: #c62828 !important;
+  border-color: #c62828 !important;
+  background: rgba(198,40,40,.18) !important;
+}
+/* ==== Dark mode: メモ & 手書きモーダル ==== */
+
+/* メモのテキストエリア */
+body.dark #memoModal textarea {
+  background-color: #1a1f2b !important;   /* 暗い灰青 */
+  color: #e6e6e6 !important;              /* 明るい文字 */
+  border: 1px solid #3a4b66 !important;
+  caret-color: #e6e6e6 !important;
+}
+
+/* 手書きキャンバス */
+body.dark #drawCanvas {
+  background-color: #1a1f2b !important;   /* 同じ暗背景 */
+  border: 1px solid #3a4b66 !important;
+}
+
+/* 保存ボタンなど（統一感） */
+body.dark #memoModal button,
+body.dark #drawModal button {
+  background-color: #2a3143 !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #3a4252 !important;
+}
+body.dark #memoModal button:hover,
+body.dark #drawModal button:hover {
+  background-color: #34425c !important;
+}
+
+
